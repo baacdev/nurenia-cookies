@@ -1,0 +1,282 @@
+---
+import { getContent } from "../../i18n/content";
+const c = getContent(Astro.currentLocale);
+const d = c.cartDrawer;
+const strings = {
+  total: d.total,
+  whatsappIntro: d.whatsappIntro, whatsappOrder: d.whatsappOrder, whatsappTotal: d.whatsappTotal, whatsappFooter: d.whatsappFooter,
+  receiptTitle: d.receiptTitle, receiptOrder: d.receiptOrder, receiptDate: d.receiptDate, receiptClient: d.receiptClient,
+  receiptItem: d.receiptItem, receiptQty: d.receiptQty, receiptUnit: d.receiptUnit, receiptSubtotal: d.receiptSubtotal,
+  receiptThanks: d.receiptThanks,
+};
+---
+
+<div class="cart-backdrop" data-cart-backdrop hidden></div>
+<aside
+  class="cart-drawer"
+  data-cart-drawer
+  data-strings={JSON.stringify(strings)}
+  aria-label={d.title}
+  aria-hidden="true"
+>
+  <header class="cart-head">
+    <h2>{d.title}</h2>
+    <button class="cart-close" data-cart-close aria-label={d.close}>✕</button>
+  </header>
+
+  <div class="cart-body">
+    <div class="cart-empty" data-cart-empty>
+      <p class="empty-title">{d.empty}</p>
+      <p class="empty-hint">{d.emptyHint}</p>
+    </div>
+    <ul class="cart-items" data-cart-items></ul>
+  </div>
+
+  <footer class="cart-foot" data-cart-foot hidden>
+    <div class="totals">
+      <span>{d.total}</span>
+      <strong data-cart-total>S/ 0.00</strong>
+    </div>
+    <button class="btn btn-wa" data-cart-wa>{d.whatsapp}</button>
+    <button class="btn btn-pdf" data-cart-pdf>{d.pdf}</button>
+    <button class="btn btn-ghost" data-cart-close>{d.continue}</button>
+  </footer>
+</aside>
+
+<script>
+  import { cart, type CartItem } from "../../scripts/cart";
+  import { sendWhatsApp, generateReceipt } from "../../scripts/checkout";
+
+  const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel);
+  const getStrings = () => JSON.parse($("[data-cart-drawer]")?.dataset.strings || "{}");
+
+  const fmt = (n: number) => `S/ ${n.toFixed(2)}`;
+
+  function render(items: CartItem[]) {
+    const itemsEl = $("[data-cart-items]");
+    const emptyEl = $("[data-cart-empty]");
+    const footEl = $("[data-cart-foot]");
+    const totalEl = $("[data-cart-total]");
+    if (!itemsEl || !emptyEl || !footEl || !totalEl) return;
+    itemsEl.innerHTML = "";
+    if (items.length === 0) {
+      emptyEl.hidden = false;
+      footEl.hidden = true;
+      totalEl.textContent = fmt(0);
+      return;
+    }
+    emptyEl.hidden = true;
+    footEl.hidden = false;
+    let total = 0;
+    const frag = document.createDocumentFragment();
+    items.forEach((i) => {
+      total += i.price * i.qty;
+      const li = document.createElement("li");
+      li.className = "cart-item";
+      li.innerHTML = `
+        <img src="${i.image}" alt="" width="56" height="56" loading="lazy" onerror="this.onerror=null;this.src='/images/products/placeholder.svg';" />
+        <div class="meta">
+          <strong>${i.name}</strong>
+          <span>${fmt(i.price)}</span>
+        </div>
+        <div class="qty">
+          <button data-dec="${i.id}" aria-label="−">−</button>
+          <span>${i.qty}</span>
+          <button data-inc="${i.id}" aria-label="+">+</button>
+        </div>
+        <button class="rm" data-rm="${i.id}" aria-label="remove">✕</button>
+      `;
+      frag.appendChild(li);
+    });
+    itemsEl.appendChild(frag);
+    totalEl.textContent = fmt(total);
+  }
+
+  function open() {
+    const drawer = $("[data-cart-drawer]");
+    const backdrop = $("[data-cart-backdrop]");
+    if (!drawer || !backdrop) return;
+    drawer.classList.add("is-open");
+    drawer.setAttribute("aria-hidden", "false");
+    backdrop.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+  function close() {
+    const drawer = $("[data-cart-drawer]");
+    const backdrop = $("[data-cart-backdrop]");
+    if (!drawer || !backdrop) return;
+    drawer.classList.remove("is-open");
+    drawer.setAttribute("aria-hidden", "true");
+    backdrop.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  render(cart.items());
+  cart.onChange(render);
+  document.addEventListener("astro:page-load", () => { render(cart.items()); close(); });
+
+  document.addEventListener("click", (e) => {
+    const target = e.target as HTMLElement | null;
+    if (!target) return;
+
+    if (target.closest("[data-cart-open]")) { e.preventDefault(); open(); return; }
+    if (target.closest("[data-cart-close]") || target === $("[data-cart-backdrop]")) { close(); return; }
+
+    const addBtn = target.closest<HTMLElement>(".add, [data-add]");
+    if (addBtn && !addBtn.closest("[data-cart-drawer]")) {
+      const card = addBtn.closest<HTMLElement>("[data-product-id]");
+      if (!card) return;
+      e.preventDefault();
+      const id = card.dataset.productId;
+      const name = card.dataset.productName;
+      const price = parseFloat(card.dataset.productPrice || "0");
+      const image = card.dataset.productImage || "";
+      if (!id || !name || !price) return;
+      cart.add({ id, name, price, image });
+      open();
+      return;
+    }
+
+    const inc = target.closest<HTMLElement>("[data-inc]");
+    if (inc) {
+      const id = inc.dataset.inc!;
+      const item = cart.items().find((i) => i.id === id);
+      if (item) cart.update(id, item.qty + 1);
+      return;
+    }
+    const dec = target.closest<HTMLElement>("[data-dec]");
+    if (dec) {
+      const id = dec.dataset.dec!;
+      const item = cart.items().find((i) => i.id === id);
+      if (item) cart.update(id, item.qty - 1);
+      return;
+    }
+    const rm = target.closest<HTMLElement>("[data-rm]");
+    if (rm) { cart.remove(rm.dataset.rm!); return; }
+
+    if (target.closest("[data-cart-wa]")) {
+      const items = cart.items();
+      if (items.length) {
+        try { sendWhatsApp(items, getStrings()); }
+        catch (err) { console.error("[cart] whatsapp failed:", err); alert("No se pudo abrir WhatsApp. Revisa la consola."); }
+      }
+      return;
+    }
+    if (target.closest("[data-cart-pdf]")) {
+      const items = cart.items();
+      if (!items.length) return;
+      const btn = target.closest<HTMLButtonElement>("[data-cart-pdf]")!;
+      const original = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "…";
+      generateReceipt(items, getStrings())
+        .catch((err) => {
+          console.error("[cart] pdf failed:", err);
+          alert("No se pudo generar la boleta PDF. Revisa la consola para ver el error.");
+        })
+        .finally(() => { btn.disabled = false; btn.textContent = original; });
+      return;
+    }
+  });
+
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+</script>
+
+<style>
+  .cart-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.35);
+    z-index: 90;
+    animation: fade 0.25s ease;
+  }
+  .cart-drawer {
+    position: fixed; top: 0; right: 0;
+    width: min(420px, 100vw);
+    height: 100dvh;
+    background: var(--color-bg);
+    z-index: 100;
+    transform: translateX(100%);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+    box-shadow: -10px 0 40px rgba(0,0,0,0.15);
+  }
+  .cart-drawer.is-open { transform: translateX(0); }
+
+  .cart-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: var(--space-5) var(--space-5) var(--space-4);
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+  }
+  .cart-head h2 { font-family: var(--font-display); font-size: 1.5rem; margin: 0; }
+  .cart-close {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--color-bg-soft);
+    font-size: 0.9rem;
+  }
+
+  .cart-body { flex: 1; overflow-y: auto; padding: var(--space-4) var(--space-5); }
+  .cart-empty { text-align: center; padding: var(--space-7) 0; color: var(--color-muted); }
+  .cart-empty .empty-title { font-family: var(--font-display); font-size: 1.2rem; margin: 0 0 var(--space-2); color: var(--color-ink); }
+  .cart-empty .empty-hint { margin: 0; font-size: 0.9rem; }
+
+  .cart-items { display: flex; flex-direction: column; gap: var(--space-3); }
+  .cart-items :global(.cart-item) {
+    display: grid;
+    grid-template-columns: 56px 1fr auto auto;
+    align-items: center;
+    gap: var(--space-3);
+    background: var(--color-surface);
+    border-radius: var(--radius-md);
+    padding: var(--space-3);
+  }
+  .cart-items :global(.cart-item img) {
+    width: 56px; height: 56px;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+    background: var(--color-bg-soft);
+  }
+  .cart-items :global(.meta strong) { display: block; font-family: var(--font-display); font-size: 0.95rem; }
+  .cart-items :global(.meta span) { font-size: 0.8rem; color: var(--color-muted); }
+  .cart-items :global(.qty) {
+    display: inline-flex; align-items: center; gap: var(--space-2);
+    background: var(--color-bg-soft);
+    border-radius: var(--radius-pill);
+    padding: 2px;
+  }
+  .cart-items :global(.qty button) {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--color-surface);
+    font-weight: 700;
+  }
+  .cart-items :global(.qty span) { min-width: 20px; text-align: center; font-size: 0.85rem; }
+  .cart-items :global(.rm) {
+    color: var(--color-muted); font-size: 0.85rem;
+    padding: var(--space-1) var(--space-2);
+  }
+  .cart-items :global(.rm:hover) { color: var(--color-ink); }
+
+  .cart-foot {
+    padding: var(--space-4) var(--space-5) var(--space-5);
+    border-top: 1px solid rgba(0,0,0,0.08);
+    display: flex; flex-direction: column; gap: var(--space-3);
+  }
+  .totals {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-family: var(--font-display);
+  }
+  .totals strong { font-size: 1.5rem; }
+  .btn {
+    padding: var(--space-3) var(--space-5);
+    border-radius: var(--radius-pill);
+    font-weight: 700;
+    font-size: 0.9rem;
+    transition: transform 0.15s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-wa { background: #25d366; color: #fff; }
+  .btn-pdf { background: var(--color-ink); color: var(--color-text-inverse); }
+  .btn-ghost { background: transparent; color: var(--color-muted); }
+</style>

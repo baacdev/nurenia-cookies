@@ -1,0 +1,229 @@
+---
+import Logo from "../ui/Logo.astro";
+import Navbar from "./Navbar.astro";
+import CartButton from "./CartButton.astro";
+import LanguageSwitcher from "./LanguageSwitcher.astro";
+import { getContent } from "../../i18n/content";
+const c = getContent(Astro.currentLocale);
+---
+
+<header class="header" data-header>
+  <div class="bar container">
+    <Logo />
+
+    <div class="nav-pill">
+      <Navbar />
+    </div>
+
+    <div class="actions">
+      <LanguageSwitcher />
+      <CartButton />
+      <button class="burger" data-burger aria-label="Menu" aria-expanded="false" aria-controls="mobile-nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-nav" class="mobile-nav" data-mobile-nav hidden>
+    <Navbar />
+  </div>
+</header>
+
+<script>
+  const getHeader = () => document.querySelector<HTMLElement>("[data-header]");
+  const getBurger = () => document.querySelector<HTMLButtonElement>("[data-burger]");
+  const getMenu = () => document.getElementById("mobile-nav");
+
+  function closeMenu() {
+    const burger = getBurger();
+    const menu = getMenu();
+    if (!burger || !menu) return;
+    burger.setAttribute("aria-expanded", "false");
+    burger.classList.remove("is-open");
+    menu.hidden = true;
+    document.body.classList.remove("nav-open");
+  }
+
+  function openMenu() {
+    const burger = getBurger();
+    const menu = getMenu();
+    if (!burger || !menu) return;
+    burger.setAttribute("aria-expanded", "true");
+    burger.classList.add("is-open");
+    menu.hidden = false;
+    document.body.classList.add("nav-open");
+  }
+
+  // Event delegation so it keeps working after SPA transitions
+  document.addEventListener("click", (e) => {
+    const t = e.target as HTMLElement | null;
+    if (!t) return;
+
+    if (t.closest("[data-burger]")) {
+      const burger = getBurger();
+      const open = burger?.getAttribute("aria-expanded") === "true";
+      open ? closeMenu() : openMenu();
+      return;
+    }
+
+    // Close menu when tapping a link inside mobile nav
+    if (t.closest("[data-mobile-nav] a")) {
+      closeMenu();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeMenu();
+  });
+
+  // Scroll state (compact + blur)
+  const onScroll = () => {
+    const header = getHeader();
+    if (!header) return;
+    header.classList.toggle("is-scrolled", window.scrollY > 8);
+  };
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // Reset state & re-evaluate scroll after SPA navigation
+  document.addEventListener("astro:page-load", () => {
+    closeMenu();
+    onScroll();
+  });
+</script>
+
+<style is:global>
+  body.nav-open { overflow: hidden; }
+</style>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    transition: background-color 0.25s ease, box-shadow 0.25s ease, backdrop-filter 0.25s ease;
+  }
+  .header.is-scrolled {
+    background: color-mix(in oklab, var(--color-bg) 78%, transparent);
+    -webkit-backdrop-filter: saturate(1.4) blur(10px);
+    backdrop-filter: saturate(1.4) blur(10px);
+    box-shadow: 0 1px 0 rgba(0,0,0,0.06), 0 8px 20px -12px rgba(0,0,0,0.1);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-top: var(--space-4);
+    padding-bottom: var(--space-4);
+    transition: padding 0.2s ease;
+  }
+  .header.is-scrolled .bar {
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-3);
+  }
+
+  /* ─── NAV PILL (center) ─────────────────────────────────── */
+  .nav-pill {
+    background: var(--color-surface);
+    border: 1px solid rgba(0,0,0,0.06);
+    border-radius: var(--radius-pill);
+    padding: 4px 6px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .nav-pill :global(.nav ul) {
+    gap: var(--space-1);
+  }
+  .nav-pill :global(.nav a) {
+    position: relative;
+    display: inline-block;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-pill);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    opacity: 0.65;
+    transition: opacity 0.2s, background 0.2s;
+  }
+  .nav-pill :global(.nav a:hover) {
+    opacity: 1;
+    background: var(--color-bg-soft);
+  }
+
+  /* ─── ACTIONS ───────────────────────────────────────────── */
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  /* ─── BURGER ────────────────────────────────────────────── */
+  .burger {
+    display: none;
+    width: 42px;
+    height: 42px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    background: var(--color-surface);
+    border: 1px solid rgba(0,0,0,0.08);
+    border-radius: 50%;
+    transition: background 0.2s;
+  }
+  .burger:hover { background: var(--color-bg-soft); }
+  .burger span {
+    display: block;
+    width: 16px; height: 2px;
+    background: var(--color-ink);
+    border-radius: 2px;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s;
+    transform-origin: center;
+  }
+  .burger.is-open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .burger.is-open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+  .burger.is-open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* ─── MOBILE NAV ────────────────────────────────────────── */
+  .mobile-nav {
+    padding: 0 var(--space-5) var(--space-5);
+  }
+  .mobile-nav :global(.nav ul) {
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3);
+    background: var(--color-surface);
+    border: 1px solid rgba(0,0,0,0.06);
+    border-radius: var(--radius-md);
+    box-shadow: 0 10px 30px -10px rgba(0,0,0,0.15);
+    animation: slideDown 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .mobile-nav :global(.nav a) {
+    display: block;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    transition: background 0.15s;
+  }
+  .mobile-nav :global(.nav a:hover) { background: var(--color-bg-soft); }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── RESPONSIVE ────────────────────────────────────────── */
+  @media (max-width: 960px) {
+    .nav-pill { display: none; }
+    .burger { display: inline-flex; }
+  }
+  @media (min-width: 961px) {
+    .mobile-nav { display: none !important; }
+  }
+  @media (max-width: 420px) {
+    .actions { gap: var(--space-2); }
+  }
+</style>

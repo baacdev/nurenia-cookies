@@ -1,0 +1,31 @@
+---
+interface Props {
+  href?: string;
+  variant?: "primary" | "dark" | "pill";
+  label: string;
+}
+const { href, variant = "primary", label } = Astro.props;
+const Tag = href ? "a" : "button";
+---
+
+<Tag href={href} class={`btn btn-${variant}`}>
+  {label}
+  <slot />
+</Tag>
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-5);
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: transform 0.15s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-primary { background: var(--color-accent-green); color: var(--color-text-inverse); }
+  .btn-dark { background: #111; color: var(--color-text-inverse); }
+  .btn-pill { background: var(--color-surface); color: var(--color-text); }
+</style>

@@ -1,0 +1,25 @@
+---
+import { getContent } from "../../i18n/content";
+const c = getContent(Astro.currentLocale);
+---
+
+<nav class="nav" aria-label="Primary">
+  <ul>
+    {c.nav.map((item) => (
+      <li><a href={item.href}>{item.label}</a></li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .nav ul {
+    display: flex;
+    gap: var(--space-6);
+  }
+  .nav a {
+    color: var(--color-ink);
+    font-size: 0.95rem;
+    opacity: 0.7;
+  }
+  .nav a:hover { opacity: 1; }
+</style>

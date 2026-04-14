@@ -1,0 +1,58 @@
+---
+import { getContent } from "../../i18n/content";
+const c = getContent(Astro.currentLocale);
+const items = c.hero.editorial.marquee;
+// Double the items so the marquee loop is seamless
+const track = [...items, ...items];
+---
+
+<div class="marquee" role="marquee" aria-label="Highlights">
+  <div class="track">
+    {track.map((t) => (
+      <span class="item">
+        {t}
+        <span class="sep" aria-hidden="true">✦</span>
+      </span>
+    ))}
+  </div>
+</div>
+
+<style>
+  .marquee {
+    overflow: hidden;
+    background: var(--color-ink);
+    color: var(--color-text-inverse);
+    padding: var(--space-3) 0;
+    margin-block: var(--space-5);
+    border-radius: var(--radius-md);
+    --marquee-duration: 30s;
+  }
+  .track {
+    display: inline-flex;
+    gap: var(--space-6);
+    padding-left: var(--space-6);
+    white-space: nowrap;
+    animation: scroll var(--marquee-duration) linear infinite;
+    will-change: transform;
+  }
+  .marquee:hover .track { animation-play-state: paused; }
+  .item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-6);
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 500;
+  }
+  .sep {
+    color: var(--color-card-yellow);
+    font-size: 0.8rem;
+  }
+  @keyframes scroll {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .track { animation: none; }
+  }
+</style>

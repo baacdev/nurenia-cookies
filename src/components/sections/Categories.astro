@@ -1,0 +1,85 @@
+---
+import { getContent, getLang, categoryHref } from "../../i18n/content";
+const lang = getLang(Astro.currentLocale);
+const c = getContent(lang);
+const tones: Record<string, string> = {
+  yellow: "var(--color-card-yellow)",
+  blue:   "var(--color-card-blue)",
+  orange: "var(--color-card-orange)",
+  green:  "var(--color-accent-green-soft)",
+};
+---
+
+<section class="categories container" aria-labelledby="categories-title">
+  <header class="head" data-reveal>
+    <h2 id="categories-title">{c.categories.title} <em>{c.categories.titleEm}</em></h2>
+    <a class="see-all" href="#store">{c.categories.seeAll}</a>
+  </header>
+  <ul class="grid" data-stagger>
+    {c.categories.items.map((cat) => (
+      <li class="card" style={`background:${tones[cat.color]}`}>
+        <a class="cover" href={categoryHref(cat.id, lang)} aria-label={cat.name} data-astro-prefetch></a>
+        <span class="emoji" aria-hidden="true">{cat.emoji}</span>
+        <div class="meta">
+          <strong>{cat.name}</strong>
+          <span>{c.categories.itemsLabel(cat.items)}</span>
+        </div>
+        <a class="pill" href={categoryHref(cat.id, lang)} data-astro-prefetch>{c.categories.browse}</a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .categories { padding-block: var(--space-8); }
+  .head {
+    display: flex; align-items: end; justify-content: space-between;
+    gap: var(--space-3); flex-wrap: wrap;
+    margin-bottom: var(--space-6);
+  }
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(2rem, 4vw, 3rem);
+    margin: 0;
+  }
+  h2 em { font-style: italic; color: var(--color-accent-green); }
+  .see-all { font-weight: 600; color: var(--color-ink); opacity: 0.75; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--space-5);
+  }
+  .card {
+    position: relative;
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-height: 200px;
+    color: var(--color-ink);
+    transition: transform 0.2s ease;
+    overflow: hidden;
+  }
+  .cover {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .pill { position: relative; z-index: 2; }
+  .card:hover { transform: translateY(-4px); }
+  .emoji { font-size: 2.5rem; }
+  .meta { display: flex; flex-direction: column; }
+  .meta strong { font-family: var(--font-display); font-size: 1.25rem; }
+  .meta span { font-size: 0.85rem; opacity: 0.75; }
+  .pill {
+    align-self: flex-start;
+    background: var(--color-ink);
+    color: var(--color-text-inverse);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-pill);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+</style>

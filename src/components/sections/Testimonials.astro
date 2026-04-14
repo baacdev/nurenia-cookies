@@ -1,0 +1,58 @@
+---
+import { getContent } from "../../i18n/content";
+const c = getContent(Astro.currentLocale);
+const tones = ["var(--color-card-yellow)", "var(--color-card-blue)", "var(--color-card-orange)"];
+---
+
+<section class="testimonials container" aria-labelledby="testi-title">
+  <header class="head" data-reveal>
+    <h2 id="testi-title">{c.testimonials.title} <em>{c.testimonials.titleEm}</em></h2>
+  </header>
+  <ul class="grid" data-stagger>
+    {c.testimonials.items.map((t, i) => (
+      <li class="card" style={`background:${tones[i % tones.length]}`}>
+        <span class="quote" aria-hidden="true">“</span>
+        <p class="text">{t.quote}</p>
+        <footer>
+          <strong>{t.author}</strong>
+          <span>{t.role}</span>
+        </footer>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .testimonials { padding-block: var(--space-8); }
+  .head { margin-bottom: var(--space-6); text-align: center; }
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(2rem, 4vw, 3rem);
+    margin: 0;
+  }
+  h2 em { font-style: italic; color: var(--color-accent-green); }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--space-5);
+  }
+  .card {
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-height: 240px;
+  }
+  .quote {
+    font-family: var(--font-display);
+    font-size: 4rem;
+    line-height: 0.7;
+    color: var(--color-ink);
+  }
+  .text { margin: 0; font-size: 1rem; line-height: 1.5; }
+  footer { margin-top: auto; display: flex; flex-direction: column; }
+  footer strong { font-family: var(--font-display); }
+  footer span { font-size: 0.8rem; opacity: 0.75; }
+</style>

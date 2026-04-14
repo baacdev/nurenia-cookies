@@ -1,0 +1,29 @@
+---
+interface Props {
+  name?: string;
+}
+const { name = "Nurenia Cookies" } = Astro.props;
+---
+
+<a href="/" class="logo">
+  <span class="mark" aria-hidden="true"></span>
+  <span class="name">{name}</span>
+</a>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--color-ink);
+  }
+  .mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: conic-gradient(var(--color-card-yellow), var(--color-accent-green));
+  }
+</style>

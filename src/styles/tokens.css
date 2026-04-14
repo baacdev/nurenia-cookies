@@ -1,0 +1,33 @@
+:root {
+  --color-bg: #f4efe4;
+  --color-bg-soft: #efe8d8;
+  --color-surface: #fefaf1;
+  --color-ink: #1a1a1a;
+  --color-card-yellow: #f6c85f;
+  --color-card-blue: #b9dff2;
+  --color-card-orange: #f2a65a;
+  --color-accent-green: #1f5a3d;
+  --color-accent-green-soft: #2f7a52;
+  --color-text: #181818;
+  --color-text-inverse: #ffffff;
+  --color-muted: #6b6b6b;
+
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 32px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  --font-display: "Fraunces Variable", "Fraunces", Georgia, serif;
+  --font-body: "Inter Variable", "Inter", system-ui, -apple-system, sans-serif;
+
+  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.08);
+}

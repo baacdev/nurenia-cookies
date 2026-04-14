@@ -1,0 +1,89 @@
+---
+import { getContent } from "../../i18n/content";
+const c = getContent(Astro.currentLocale);
+const n = c.newsletter;
+---
+
+<section class="newsletter container" aria-labelledby="news-title">
+  <div class="card">
+    <div class="copy">
+      <p class="kicker">{n.kicker}</p>
+      <h2 id="news-title">{n.title}</h2>
+      <p class="body">{n.body}</p>
+    </div>
+    <form class="form" onsubmit="return false;">
+      <label class="sr-only" for="email">{n.emailLabel}</label>
+      <input id="email" type="email" required placeholder={n.placeholder} />
+      <button type="submit">{n.cta}</button>
+    </form>
+  </div>
+</section>
+
+<style>
+  .newsletter { padding-block: var(--space-8); }
+  .card {
+    background: var(--color-accent-green);
+    color: var(--color-text-inverse);
+    border-radius: var(--radius-lg);
+    padding: clamp(var(--space-6), 5vw, var(--space-8));
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: var(--space-6);
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    right: -60px; top: -60px;
+    width: 240px; height: 240px;
+    border-radius: 50%;
+    background: var(--color-card-yellow);
+    opacity: 0.3;
+  }
+  @media (max-width: 860px) {
+    .card { grid-template-columns: 1fr; }
+  }
+  .kicker { margin: 0 0 var(--space-2); font-size: 0.85rem; font-weight: 600; opacity: 0.9; }
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+    margin: 0 0 var(--space-3);
+    line-height: 1.05;
+  }
+  .body { margin: 0; opacity: 0.85; font-size: 0.95rem; max-width: 40ch; }
+  .form {
+    display: flex;
+    gap: var(--space-2);
+    background: var(--color-surface);
+    padding: var(--space-2);
+    border-radius: var(--radius-pill);
+    z-index: 1;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 480px) {
+    .form { border-radius: var(--radius-md); }
+    .form input { width: 100%; }
+    .form button { width: 100%; }
+  }
+  input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: var(--space-3) var(--space-4);
+    font: inherit;
+    color: var(--color-ink);
+    outline: none;
+    min-width: 0;
+  }
+  button {
+    background: var(--color-ink);
+    color: var(--color-text-inverse);
+    padding: var(--space-3) var(--space-5);
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+  }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>

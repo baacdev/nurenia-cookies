@@ -1,0 +1,52 @@
+---
+import { getContent } from "../../i18n/content";
+const c = getContent(Astro.currentLocale);
+---
+
+<button class="cart" data-cart-open aria-label={c.cart}>
+  {c.cart}
+  <span class="badge" data-cart-count hidden>0</span>
+</button>
+
+<script>
+  import { cart } from "../../scripts/cart";
+
+  function render(n: number) {
+    const badge = document.querySelector<HTMLElement>("[data-cart-count]");
+    if (!badge) return;
+    if (n > 0) { badge.hidden = false; badge.textContent = String(n); }
+    else { badge.hidden = true; }
+  }
+
+  render(cart.count());
+  cart.onChange((items) => render(items.reduce((s, i) => s + i.qty, 0)));
+  document.addEventListener("astro:page-load", () => render(cart.count()));
+</script>
+
+<style>
+  .cart {
+    position: relative;
+    background: var(--color-accent-green);
+    color: var(--color-text-inverse);
+    padding: var(--space-3) var(--space-5);
+    border-radius: var(--radius-pill);
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+  }
+  .badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: var(--color-card-yellow);
+    color: var(--color-text);
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: grid;
+    place-items: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+  .badge[hidden] { display: none; }
+</style>

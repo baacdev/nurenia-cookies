@@ -1,0 +1,67 @@
+---
+import Logo from "../ui/Logo.astro";
+import { getContent } from "../../i18n/content";
+const c = getContent(Astro.currentLocale);
+---
+
+<footer class="footer container">
+  <div class="top">
+    <div class="brand">
+      <Logo />
+      <p>{c.footer.tagline}</p>
+    </div>
+    {c.footer.columns.map((col) => (
+      <nav aria-label={col.title}>
+        <h4>{col.title}</h4>
+        <ul>
+          {col.links.map((l) => <li><a href="#">{l}</a></li>)}
+        </ul>
+      </nav>
+    ))}
+  </div>
+  <div class="bottom">
+    <small>© {new Date().getFullYear()} Nurenia Cookies. {c.footer.rights}</small>
+    <ul class="social">
+      {c.footer.social.map((s) => <li><a href="#">{s}</a></li>)}
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    padding-block: var(--space-8);
+    border-top: 1px solid rgba(0,0,0,0.08);
+    margin-top: var(--space-7);
+  }
+  .top {
+    display: grid;
+    grid-template-columns: 2fr repeat(3, 1fr);
+    gap: var(--space-6);
+    margin-bottom: var(--space-7);
+  }
+  @media (max-width: 860px) {
+    .top { grid-template-columns: 1fr 1fr; }
+    .brand { grid-column: 1 / -1; }
+  }
+  .brand p { margin: var(--space-3) 0 0; color: var(--color-muted); max-width: 28ch; font-size: 0.9rem; }
+  h4 { font-family: var(--font-display); font-size: 1rem; margin: 0 0 var(--space-3); }
+  nav ul { display: flex; flex-direction: column; gap: var(--space-2); }
+  nav a { color: var(--color-muted); font-size: 0.9rem; }
+  nav a:hover { color: var(--color-ink); }
+  .bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+    padding-top: var(--space-5);
+    border-top: 1px solid rgba(0,0,0,0.08);
+  }
+  @media (max-width: 520px) {
+    .top { grid-template-columns: 1fr; }
+    .social { width: 100%; flex-wrap: wrap; }
+  }
+  .bottom small { color: var(--color-muted); }
+  .social { display: flex; gap: var(--space-4); }
+  .social a { font-size: 0.85rem; font-weight: 600; }
+</style>

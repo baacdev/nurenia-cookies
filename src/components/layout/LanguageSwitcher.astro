@@ -1,0 +1,28 @@
+---
+import { getLang } from "../../i18n/content";
+const lang = getLang(Astro.currentLocale);
+const path = Astro.url.pathname.replace(/^\/(en)(\/|$)/, "/");
+const esHref = path;
+const enHref = `/en${path === "/" ? "/" : path}`;
+---
+
+<div class="lang" role="group" aria-label="Language">
+  <a href={esHref} class={lang === "es" ? "active" : ""} aria-current={lang === "es" ? "true" : "false"}>ES</a>
+  <span aria-hidden="true">/</span>
+  <a href={enHref} class={lang === "en" ? "active" : ""} aria-current={lang === "en" ? "true" : "false"}>EN</a>
+</div>
+
+<style>
+  .lang {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--color-ink);
+  }
+  .lang a { opacity: 0.45; padding: 4px 6px; border-radius: var(--radius-sm); }
+  .lang a.active { opacity: 1; background: var(--color-ink); color: var(--color-text-inverse); }
+  .lang span { opacity: 0.35; }
+</style>

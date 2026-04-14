@@ -1,0 +1,328 @@
+---
+import { getContent, getLang, categoryHref, formatPrice } from "../../i18n/content";
+const lang = getLang(Astro.currentLocale);
+const c = getContent(lang);
+const e = c.hero.editorial;
+const cats = c.categories.items;
+const tones: Record<string, string> = {
+  yellow: "var(--color-card-yellow)",
+  blue:   "var(--color-card-blue)",
+  orange: "var(--color-card-orange)",
+  green:  "var(--color-accent-green-soft)",
+};
+---
+
+<section class="hero container" aria-labelledby="hero-title">
+  <div class="grid">
+    <div class="copy">
+      <span class="badge">
+        <span class="dot" aria-hidden="true"></span>
+        {e.badge}
+      </span>
+
+      <h1 id="hero-title" class="title">
+        {e.titleLines.map((line, i) => (
+          <span class={`line ${i === e.emphasisIndex ? "em" : ""}`}>{line}</span>
+        ))}
+      </h1>
+
+      <p class="lead">{e.lead}</p>
+
+      <div class="cta-group">
+        <a class="cta-primary" href="#store">
+          <span>{e.ctaPrimary}</span>
+          <span aria-hidden="true" class="arrow">→</span>
+        </a>
+        <a class="cta-secondary" href="#about">
+          <span>{e.ctaSecondary}</span>
+        </a>
+      </div>
+
+      <div class="proof">
+        <div class="stars" aria-label={`${e.rating} / 5`}>
+          {Array.from({ length: 5 }).map(() => <span aria-hidden="true">★</span>)}
+        </div>
+        <div class="proof-text">
+          <strong>{e.rating}</strong>
+          <span>{e.reviews}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="visual" aria-hidden="true">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="dots"></div>
+
+      <div class="artwork">
+        <img src="/images/products/placeholder.svg" alt="" width="360" height="360"
+             onerror="this.onerror=null;this.src='/images/products/placeholder.svg';" />
+      </div>
+
+      <div class="sticker">
+        <small>{e.stickerLabel}</small>
+        <strong>{formatPrice(e.stickerPrice, false)}</strong>
+      </div>
+
+      <div class="tag tag-1">🥖 Sourdough</div>
+      <div class="tag tag-2">🍪 Cookies</div>
+    </div>
+  </div>
+
+  <ul class="pills" aria-label="Categories">
+    {cats.map((cat) => (
+      <li>
+        <a href={categoryHref(cat.id, lang)} data-astro-prefetch style={`--tone:${tones[cat.color]}`}>
+          <span class="emoji" aria-hidden="true">{cat.emoji}</span>
+          {cat.name}
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    padding-top: var(--space-5);
+    padding-bottom: var(--space-6);
+    overflow: visible;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: var(--space-7);
+    align-items: center;
+    padding-block: clamp(var(--space-5), 5vw, var(--space-8));
+  }
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: 1fr; gap: var(--space-6); }
+  }
+
+  /* ─── LEFT COLUMN ─── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid rgba(0,0,0,0.06);
+    border-radius: var(--radius-pill);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    margin-bottom: var(--space-5);
+  }
+  .badge .dot {
+    width: 8px; height: 8px;
+    background: var(--color-accent-green);
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px rgba(31, 90, 61, 0.15);
+  }
+
+  .title {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(2.75rem, 7vw, 5.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin: 0 0 var(--space-5);
+    color: var(--color-ink);
+  }
+  .title .line { display: block; }
+  .title .em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--color-accent-green);
+    position: relative;
+  }
+  .title .em::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 40%;
+    bottom: -0.05em;
+    height: 10px;
+    background: var(--color-card-yellow);
+    border-radius: 99px;
+    z-index: -1;
+    transform: skewX(-8deg);
+  }
+
+  .lead {
+    max-width: 46ch;
+    margin: 0 0 var(--space-6);
+    font-size: clamp(1rem, 1.3vw, 1.1rem);
+    line-height: 1.55;
+    color: var(--color-muted);
+  }
+
+  .cta-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+  }
+  .cta-primary,
+  .cta-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    height: 48px;
+    padding: 0 var(--space-5);
+    border-radius: var(--radius-pill);
+    font-weight: 700;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    line-height: 1;
+    transition: transform 0.25s cubic-bezier(0.2,0.8,0.2,1), background 0.25s, border-color 0.2s;
+  }
+  .cta-primary {
+    background: var(--color-ink);
+    color: var(--color-text-inverse);
+    border: 1px solid var(--color-ink);
+  }
+  .cta-primary .arrow { transition: transform 0.25s; }
+  .cta-primary:hover { background: var(--color-accent-green); border-color: var(--color-accent-green); transform: translateY(-2px); }
+  .cta-primary:hover .arrow { transform: translateX(4px); }
+
+  .cta-secondary {
+    background: transparent;
+    color: var(--color-ink);
+    border: 1px solid rgba(0,0,0,0.16);
+    font-weight: 600;
+  }
+  .cta-secondary:hover { background: rgba(0,0,0,0.04); border-color: rgba(0,0,0,0.3); }
+
+  @media (max-width: 420px) {
+    .cta-group { width: 100%; }
+    .cta-primary, .cta-secondary { flex: 1; min-width: 140px; }
+  }
+
+  .proof {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .stars {
+    display: inline-flex;
+    gap: 2px;
+    color: var(--color-card-yellow);
+    font-size: 1rem;
+    -webkit-text-stroke: 1px #e0b84b;
+  }
+  .proof-text { display: flex; flex-direction: column; line-height: 1.1; }
+  .proof-text strong { font-family: var(--font-display); font-size: 1.1rem; }
+  .proof-text span { font-size: 0.8rem; color: var(--color-muted); }
+
+  /* ─── RIGHT COLUMN ─── */
+  .visual {
+    position: relative;
+    aspect-ratio: 1;
+    max-width: 520px;
+    margin-inline: auto;
+    width: 100%;
+  }
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(2px);
+  }
+  .blob-1 {
+    inset: 8% 12% 18% 6%;
+    background: radial-gradient(circle at 30% 30%, var(--color-card-yellow), transparent 70%);
+  }
+  .blob-2 {
+    inset: auto -10% 10% auto;
+    width: 46%; height: 46%;
+    background: radial-gradient(circle, var(--color-card-orange), transparent 70%);
+    opacity: 0.85;
+  }
+  .dots {
+    position: absolute;
+    inset: 12% auto auto 0;
+    width: 80px; height: 80px;
+    background-image: radial-gradient(circle, rgba(31,90,61,0.4) 1.4px, transparent 1.8px);
+    background-size: 12px 12px;
+  }
+  .artwork {
+    position: absolute;
+    inset: 12%;
+    background: var(--color-surface);
+    border-radius: 50%;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.08), 0 8px 16px rgba(0,0,0,0.06);
+    display: grid;
+    place-items: center;
+    transform: rotate(-4deg);
+    overflow: hidden;
+  }
+  .artwork img { width: 72%; height: 72%; object-fit: contain; }
+
+  .sticker {
+    position: absolute;
+    top: 4%;
+    right: 4%;
+    width: 110px; height: 110px;
+    background: var(--color-accent-green);
+    color: var(--color-text-inverse);
+    border-radius: 50%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    transform: rotate(12deg);
+    box-shadow: 0 10px 25px rgba(31,90,61,0.35);
+    border: 3px dashed rgba(255,255,255,0.35);
+  }
+  .sticker small { font-size: 0.7rem; letter-spacing: 0.15em; opacity: 0.85; }
+  .sticker strong { font-family: var(--font-display); font-size: 1.5rem; line-height: 1; margin-top: 4px; }
+
+  .tag {
+    position: absolute;
+    background: var(--color-surface);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-pill);
+    font-size: 0.8rem;
+    font-weight: 600;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+    white-space: nowrap;
+  }
+  .tag-1 { bottom: 12%; left: -2%; transform: rotate(-6deg); }
+  .tag-2 { top: 45%; right: -4%; transform: rotate(8deg); background: var(--color-card-yellow); }
+
+  @media (max-width: 520px) {
+    .sticker { width: 86px; height: 86px; top: 2%; right: 2%; }
+    .sticker strong { font-size: 1.1rem; }
+    .tag { font-size: 0.7rem; padding: var(--space-1) var(--space-3); }
+  }
+
+  /* ─── CATEGORY PILLS ─── */
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    justify-content: center;
+    padding-top: var(--space-6);
+    border-top: 1px solid rgba(0,0,0,0.06);
+  }
+  .pills a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3);
+    background: var(--tone);
+    color: var(--color-ink);
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: transform 0.2s cubic-bezier(0.2,0.8,0.2,1);
+  }
+  .pills a:hover { transform: translateY(-2px) rotate(-1deg); }
+  .pills .emoji {
+    width: 28px; height: 28px;
+    background: var(--color-surface);
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 0.9rem;
+  }
+</style>

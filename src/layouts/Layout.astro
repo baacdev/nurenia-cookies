@@ -1,0 +1,52 @@
+---
+import "../styles/global.css";
+import { ClientRouter } from "astro:transitions";
+import { getContent, getLang } from "../i18n/content";
+import CartDrawer from "../components/cart/CartDrawer.astro";
+const lang = getLang(Astro.currentLocale);
+const c = getContent(lang);
+const canonical = new URL(Astro.url.pathname, Astro.site ?? "https://nureniacookies.pe").toString();
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4efe4" />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content={c.meta.description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="es" href="/" />
+    <link rel="alternate" hreflang="en" href="/en/" />
+    <link rel="alternate" hreflang="x-default" href="/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={c.meta.title} />
+    <meta property="og:description" content={c.meta.description} />
+    <meta property="og:locale" content={lang === "es" ? "es_PE" : "en_US"} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={c.meta.title} />
+    <meta name="twitter:description" content={c.meta.description} />
+
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{c.meta.title}</title>
+    <ClientRouter />
+  </head>
+  <body>
+    <slot />
+    <CartDrawer />
+    <script>
+      const load = () => import("../scripts/animations.ts");
+      if ("requestIdleCallback" in window) {
+        requestIdleCallback(load, { timeout: 1500 });
+      } else {
+        setTimeout(load, 250);
+      }
+    </script>
+  </body>
+</html>
